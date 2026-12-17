@@ -1,0 +1,126 @@
+// UML class diagram - Savannah Lodge Hotel Management System (Python version)
+// Render with Graphviz:  dot -Tpng -Gdpi=150 uml_class_diagram.dot -o uml_class_diagram.png
+// Legend: hollow triangle = inheritance, filled diamond = composition,
+//         hollow diamond = aggregation, plain arrow = association / uses.
+digraph UML {
+    graph [rankdir=BT, splines=spline, nodesep=0.25, ranksep=0.5, newrank=true, ratio=compress, size="20,11.25", fontname="Helvetica", bgcolor="white",
+           label="Savannah Lodge Hotel Management System - UML Class Diagram (Python)", labelloc=t, fontsize=22];
+    node  [shape=plain, fontname="Helvetica", fontsize=10];
+    edge  [fontname="Helvetica", fontsize=9];
+
+    // ---------------- PEOPLE ----------------
+    Person [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf3e6"><tr><td bgcolor="#8a4b16"><font color="white"><i><b>Person</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _name: str<br align="left"/>- _phone: str<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ name / phone (property)<br align="left"/>+ <i>role()</i>: str<br align="left"/>+ __str__()<br align="left"/></td></tr></table>>];
+    Guest [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf3e6"><tr><td bgcolor="#8a4b16"><font color="white"><i><b>Guest</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _guest_id: int<br align="left"/>_next_id: int (class var)<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ <i>pays_on_room_bill()</i>: bool<br align="left"/>+ <i>can_use_buffet()</i>: bool<br align="left"/></td></tr></table>>];
+    ResidentGuest [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fffaf3"><tr><td bgcolor="#d99a2b"><b>ResidentGuest</b></td></tr>
+      <tr><td align="left">- _id_number, _meal_plan<br align="left"/>+ active_booking<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ meal_included(meal)<br align="left"/></td></tr></table>>];
+    DayGuest [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fffaf3"><tr><td bgcolor="#d99a2b"><b>DayGuest</b></td></tr><tr><td align="left">pays now, no buffet</td></tr></table>>];
+    CorporateGroup [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fffaf3"><tr><td bgcolor="#d99a2b"><b>CorporateGroup</b></td></tr>
+      <tr><td align="left">- _organisation<br align="left"/>- _attendee_count<br align="left"/></td></tr></table>>];
+    User [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf3e6"><tr><td bgcolor="#8a4b16"><font color="white"><i><b>User</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _username<br align="left"/>- __password_hash (private)<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ verify_password(pw)<br align="left"/>+ <i>permissions()</i><br align="left"/>+ <i>menu_options()</i><br align="left"/></td></tr></table>>];
+    StaffUser [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fffaf3"><tr><td bgcolor="#d99a2b"><b>StaffUser</b></td></tr><tr><td align="left">- _job_title<br align="left"/></td></tr></table>>];
+    ManagerUser [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fffaf3"><tr><td bgcolor="#d99a2b"><b>ManagerUser</b></td></tr><tr><td align="left">+ permissions(): super() + extra<br align="left"/></td></tr></table>>];
+
+    // ---------------- SPACES ----------------
+    ReservableSpace [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#eef6f0"><tr><td bgcolor="#2f7d4f"><font color="white"><i><b>ReservableSpace</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _space_id, _capacity<br align="left"/>- _base_rate (validated)<br align="left"/>- _occupied<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ occupy() / release()<br align="left"/>+ <i>calculate_cost(units, *extras)</i><br align="left"/>+ <i>amenities()</i><br align="left"/></td></tr></table>>];
+    AccommodationRoom [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#eef6f0"><tr><td bgcolor="#2f7d4f"><font color="white"><i><b>AccommodationRoom</b></i> «abstract»</font></td></tr><tr><td align="left">billed per night</td></tr></table>>];
+    StandardRoom [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f7fbf8"><tr><td bgcolor="#7fbf95"><b>StandardRoom</b></td></tr></table>>];
+    DeluxeRoom [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f7fbf8"><tr><td bgcolor="#7fbf95"><b>DeluxeRoom</b></td></tr></table>>];
+    Suite [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f7fbf8"><tr><td bgcolor="#7fbf95"><b>Suite</b></td></tr></table>>];
+    ConferenceRoom [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f7fbf8"><tr><td bgcolor="#7fbf95"><b>ConferenceRoom</b></td></tr><tr><td align="left">- _layout<br align="left"/>EQUIPMENT_FEES<br align="left"/></td></tr></table>>];
+
+    // ---------------- BOOKINGS & BILLING ----------------
+    Booking [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#eef2f8"><tr><td bgcolor="#3d5a80"><font color="white"><i><b>Booking</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _booking_id, _status<br align="left"/>PREFIX, _counter (class)<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ complete()<br align="left"/>+ <i>total_cost()</i><br align="left"/>+ <i>summary()</i><br align="left"/></td></tr></table>>];
+    RoomBooking [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#98b4d4"><b>RoomBooking</b></td></tr><tr><td align="left">- _nights<br align="left"/></td></tr></table>>];
+    ConferenceBooking [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#98b4d4"><b>ConferenceBooking</b></td></tr><tr><td align="left">- _hours, _equipment<br align="left"/></td></tr></table>>];
+    TripBooking [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#98b4d4"><b>TripBooking</b></td></tr><tr><td align="left">- _destination, _passengers<br align="left"/></td></tr></table>>];
+    TableReservation [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#98b4d4"><b>TableReservation</b></td></tr><tr><td align="left">- _time_slot<br align="left"/></td></tr></table>>];
+    Invoice [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#3d5a80"><font color="white"><b>Invoice</b></font></td></tr>
+      <tr><td align="left">- _number, _items, _paid_amount<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ add_charge() @singledispatch<br align="left"/>+ add_charges(*charges)<br align="left"/>+ total() / pay(amount=None)<br align="left"/></td></tr></table>>];
+    LineItem [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f6f8fc"><tr><td bgcolor="#98b4d4"><b>LineItem</b></td></tr><tr><td align="left">- _description, _amount<br align="left"/></td></tr></table>>];
+
+    // ---------------- DINING & KITCHEN ----------------
+    MealService [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fbeeee"><tr><td bgcolor="#b3261e"><font color="white"><i><b>MealService</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">+ <i>calculate_cost()</i><br align="left"/>+ <i>serve(kitchen)</i><br align="left"/></td></tr></table>>];
+    BuffetMeal [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>BuffetMeal</b></td></tr><tr><td align="left">- _meal_window<br align="left"/></td></tr></table>>];
+    ALaCarteOrder [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>ALaCarteOrder</b></td></tr><tr><td align="left">- _items (*items)<br align="left"/></td></tr></table>>];
+    DiningTable [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fbeeee"><tr><td bgcolor="#b3261e"><font color="white"><i><b>DiningTable</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">+ <i>can_seat(guest)</i><br align="left"/>+ reserve(...)<br align="left"/></td></tr></table>>];
+    ResidentTable [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>ResidentTable</b></td></tr></table>>];
+    DayGuestTable [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>DayGuestTable</b></td></tr></table>>];
+    Kitchen [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fbeeee"><tr><td bgcolor="#b3261e"><font color="white"><b>Kitchen</b></font></td></tr>
+      <tr><td align="left">- _stock, _menu<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ prepare_order(items)  (atomic)<br align="left"/>+ prepare_buffet(headcount=1)<br align="left"/>+ restock(**qty)<br align="left"/></td></tr></table>>];
+    StockItem [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>StockItem</b></td></tr><tr><td align="left">- _quantity (never &lt; 0)<br align="left"/>+ add() / remove() / is_low()<br align="left"/></td></tr></table>>];
+    MenuItem [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fdf7f7"><tr><td bgcolor="#e39a95"><b>MenuItem</b></td></tr><tr><td align="left">- _price, _recipe<br align="left"/></td></tr></table>>];
+
+    // ---------------- FLEET & SUPPLY ----------------
+    Vehicle [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f3eefa"><tr><td bgcolor="#6a4c93"><font color="white"><i><b>Vehicle</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">- _plate, _capacity, _available<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ dispatch() / return_to_base()<br align="left"/>+ <i>calculate_trip_cost(km, days=1, ...)</i><br align="left"/></td></tr></table>>];
+    SaloonCar [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>SaloonCar</b></td></tr></table>>];
+    TourVan [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>TourVan</b></td></tr></table>>];
+    ShuttleBus [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>ShuttleBus</b></td></tr></table>>];
+    UtilityPickup [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>UtilityPickup</b></td></tr><tr><td align="left">CARRIES_GUESTS = False<br align="left"/></td></tr></table>>];
+    ReplenishmentOrder [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#f3eefa"><tr><td bgcolor="#6a4c93"><font color="white"><i><b>ReplenishmentOrder</b></i> «abstract»</font></td></tr>
+      <tr><td align="left">+ complete_delivery(kitchen)<br align="left"/>+ <i>calculate_total_cost()</i><br align="left"/></td></tr></table>>];
+    SupplierDeliveryOrder [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>SupplierDeliveryOrder</b></td></tr></table>>];
+    HotelPickupOrder [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>HotelPickupOrder</b></td></tr></table>>];
+    Supplier [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#faf8fd"><tr><td bgcolor="#b49fd6"><b>Supplier</b></td></tr><tr><td align="left">- _delivery_fee<br align="left"/></td></tr></table>>];
+
+    // ---------------- SERVICES ----------------
+    Hotel [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fff6d6"><tr><td bgcolor="#5e3210"><font color="white"><b>Hotel</b> «facade»</font></td></tr>
+      <tr><td align="left">- _spaces, _tables, _fleet<br align="left"/>- _guests, _bookings<br align="left"/></td></tr><hr/>
+      <tr><td align="left">+ check_in() / check_out()<br align="left"/>+ place_order() / serve_buffet()<br align="left"/>+ book_conference(*equipment)<br align="left"/>+ book_trip() / send_pickup()<br align="left"/>+ find_guest(int | str)<br align="left"/>+ revenue_report()<br align="left"/>@requires(permission)<br align="left"/></td></tr></table>>];
+    AuthService [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fff6d6"><tr><td bgcolor="#5e3210"><font color="white"><b>AuthService</b></font></td></tr><tr><td align="left">+ register(*users)<br align="left"/>+ login(user, pw): User<br align="left"/></td></tr></table>>];
+    ShiftSession [label=<<table border="1" cellborder="0" cellspacing="0" bgcolor="#fff6d6"><tr><td bgcolor="#5e3210"><font color="white"><b>ShiftSession</b></font></td></tr><tr><td align="left">__enter__ / __exit__<br align="left"/></td></tr></table>>];
+
+    // ---------------- LAYOUT ONLY: invisible edges stack the class families in two rows ----------------
+    edge [style=invis, weight=5];
+    ReservableSpace -> ResidentGuest; Booking -> DayGuest; Invoice -> ManagerUser;
+    MealService -> SaloonCar; DiningTable -> TourVan; Kitchen -> SupplierDeliveryOrder;
+
+    // ---------------- INHERITANCE (hollow triangle) ----------------
+    edge [arrowhead=empty, style=solid, weight=1];
+    Guest -> Person; User -> Person;
+    ResidentGuest -> Guest; DayGuest -> Guest; CorporateGroup -> Guest;
+    StaffUser -> User; ManagerUser -> StaffUser;
+    AccommodationRoom -> ReservableSpace; ConferenceRoom -> ReservableSpace;
+    StandardRoom -> AccommodationRoom; DeluxeRoom -> AccommodationRoom; Suite -> AccommodationRoom;
+    RoomBooking -> Booking; ConferenceBooking -> Booking; TripBooking -> Booking; TableReservation -> Booking;
+    BuffetMeal -> MealService; ALaCarteOrder -> MealService;
+    ResidentTable -> DiningTable; DayGuestTable -> DiningTable;
+    SaloonCar -> Vehicle; TourVan -> Vehicle; ShuttleBus -> Vehicle; UtilityPickup -> Vehicle;
+    SupplierDeliveryOrder -> ReplenishmentOrder; HotelPickupOrder -> ReplenishmentOrder;
+
+    // ---------------- COMPOSITION (filled diamond at owner) ----------------
+    edge [arrowhead=none, arrowtail=diamond, dir=back, style=solid, color="#5e3210"];
+    Hotel -> Kitchen [taillabel="1"]; Hotel -> ReservableSpace [taillabel="1..*"];
+    Hotel -> DiningTable [taillabel="*"]; Hotel -> Vehicle [taillabel="*"];
+    Kitchen -> StockItem [taillabel="*"]; Kitchen -> MenuItem [taillabel="*"];
+    Invoice -> LineItem [taillabel="*"];
+    RoomBooking -> Invoice [taillabel="1"]; ConferenceBooking -> Invoice;
+
+    // ---------------- AGGREGATION (hollow diamond at whole) ----------------
+    edge [arrowtail=odiamond, color="#3d5a80"];
+    Booking -> Guest; Hotel -> Guest; TripBooking -> Vehicle; ReplenishmentOrder -> Supplier;
+    HotelPickupOrder -> UtilityPickup; MealService -> Guest;
+
+    // ---------------- ASSOCIATION / USES (dashed arrow) ----------------
+    edge [dir=forward, arrowhead=vee, arrowtail=none, style=dashed, color="#777777"];
+    AuthService -> User [label="returns"]; ShiftSession -> User;
+    Hotel -> Booking [label="records"]; Hotel -> ReplenishmentOrder [label="records"];
+    MealService -> Kitchen [label="serve()"];
+    RoomBooking -> AccommodationRoom; ConferenceBooking -> ConferenceRoom; TableReservation -> DiningTable;
+}

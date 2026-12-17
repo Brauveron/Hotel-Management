@@ -1,0 +1,366 @@
+/* ============================================================================
+   assets/css/style.css
+   Savannah Lodge - responsive stylesheet (no frameworks).
+   Look: an editorial "guide" style - warm off-white page, near-black type,
+   gold serif-italic accents, pill-shaped buttons and soft white cards.
+   DESIGN CREDIT: this visual style is adapted from the La Liste website
+   (https://www.laliste.com/). Only the look was used as a reference (colours,
+   fonts, rounded shapes); the CSS itself is written from scratch and no logos,
+   images or code were copied from that site.
+
+   CONTENTS
+     0. Fonts (bundled in assets/fonts)       6. Room / vehicle status board
+     1. Design tokens (colours, type, radii)  7. Tables and invoices
+     2. Base elements                          8. Alerts and badges
+     3. Floating navigation bar                9. Login page
+     4. Layout: container, grids, cards       10. Footer
+     5. Forms and buttons                     11. Responsive + print rules
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   0. FONTS - stored locally so the app works offline on XAMPP (OFL licence)
+   --------------------------------------------------------------------------- */
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: swap; src: url("../fonts/inter-tight-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-display: swap; src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400; font-display: swap; src: url("../fonts/manrope-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 500; font-display: swap; src: url("../fonts/manrope-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url("../fonts/manrope-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+
+/* ---------------------------------------------------------------------------
+   1. DESIGN TOKENS - change the look of the whole site here
+   --------------------------------------------------------------------------- */
+:root {
+    --ink: #0d0d0e;            /* near-black text and primary buttons */
+    --gold: #a8833d;           /* accent: serif italics, numbers, focus */
+    --gold-dark: #6e5420;
+    --cream: #f1e5cf;          /* stat tiles, quotes, chips */
+    --bg: #f5f2ec;             /* warm off-white page */
+    --card: #ffffff;
+    --muted: #5c5853;
+    --line: rgba(13, 13, 14, 0.075);
+    --line-strong: rgba(13, 13, 14, 0.14);
+    --green: #3f6b4e;
+    --red: #8c3b37;
+    --font-head: "Inter Tight", "Segoe UI", Arial, sans-serif;
+    --font-body: "Manrope", "Segoe UI", Arial, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(13, 13, 14, 0.04), 0 10px 30px rgba(13, 13, 14, 0.05);
+}
+
+/* ---------------------------------------------------------------------------
+   2. BASE ELEMENTS
+   --------------------------------------------------------------------------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* hidden must win over display:flex */
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+}
+/* Soft coloured glows behind the page, as in the reference design */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(40vw 30vw at 8% 18%, rgba(168, 131, 61, 0.16), transparent 70%),
+        radial-gradient(35vw 30vw at 95% 10%, rgba(232, 170, 170, 0.18), transparent 70%),
+        radial-gradient(40vw 30vw at 90% 95%, rgba(150, 160, 230, 0.12), transparent 70%);
+}
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.025em; color: var(--ink); }
+h1 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.05; margin: 0.2rem 0 1.4rem; }
+h2 { font-size: 1.2rem; margin: 1.2rem 0 0.8rem; }
+h2:first-child { margin-top: 0; }
+h2 small { font-family: var(--font-body); font-weight: 500; letter-spacing: 0; }
+.serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--gold); letter-spacing: -0.01em; }
+a { color: var(--gold-dark); }
+code { background: var(--cream); padding: 1px 6px; border-radius: 6px; font-size: 0.9em; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: 0.88rem; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Small pill above each page title (date) */
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.4rem 0 0.6rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--gold-dark);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+/* ---------------------------------------------------------------------------
+   3. FLOATING NAVIGATION BAR (white pill that stays at the top)
+   --------------------------------------------------------------------------- */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 1200px;
+    margin: 12px auto 0;
+    padding: 0.55rem 0.6rem 0.55rem 1.4rem;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+}
+.brand {
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.brand em { font-family: var(--font-serif); font-weight: 400; color: var(--gold); font-size: 1.3rem; }
+.nav { display: flex; gap: 0.1rem; flex: 1; flex-wrap: wrap; justify-content: center; }
+.nav a {
+    color: rgba(13, 13, 14, 0.65);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+.nav a:hover { color: var(--ink); }
+.nav a.active { background: rgba(13, 13, 14, 0.06); color: var(--ink); }
+.user-box { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-size: 0.9rem; }
+.nav-toggle {
+    display: none;
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    font-size: 1.15rem;
+    border-radius: 999px;
+    width: 2.4rem;
+    height: 2.4rem;
+    cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+   4. LAYOUT: CONTAINER, GRIDS, CARDS, STATS
+   --------------------------------------------------------------------------- */
+.container { max-width: 1200px; margin: 0 auto; padding: 1.6rem 1.2rem 2rem; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.4rem;
+    overflow-x: auto;
+}
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.6rem; margin-bottom: 1.2rem; }
+.stat {
+    background: rgba(241, 229, 207, 0.65);
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+}
+/* Big serif-italic numbers - the signature of the design */
+.stat-value { font-family: var(--font-serif); font-style: italic; font-size: 2.3rem; line-height: 1.1; color: var(--gold-dark); letter-spacing: -0.02em; }
+.stat-label { color: var(--muted); font-size: 0.88rem; }
+.quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+
+/* ---------------------------------------------------------------------------
+   5. FORMS AND BUTTONS
+   --------------------------------------------------------------------------- */
+label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.9rem; flex: 1; }
+input, select {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: #fff;
+    min-width: 0;
+}
+input:focus, select:focus { outline: 3px solid rgba(168, 131, 61, 0.25); border-color: var(--gold); }
+input.invalid, select.invalid { border-color: var(--red); background: #fbf3f2; }
+.field-error { color: var(--red); font-weight: 500; min-height: 0; }
+.row { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: flex-end; }
+fieldset { border: 1px solid var(--line-strong); border-radius: 14px; margin: 0 0 0.9rem; padding: 0.6rem 0.9rem; }
+legend { font-size: 0.85rem; color: var(--muted); padding: 0 0.3rem; }
+fieldset.toggle, fieldset.checks { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+fieldset.toggle label, fieldset.checks label { flex-direction: row; align-items: center; font-weight: 500; margin: 0; flex: none; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
+.menu-table input { width: 5rem; }
+.quote {
+    background: var(--cream);
+    color: var(--gold-dark);
+    border-radius: 12px;
+    padding: 0.6rem 0.9rem;
+    font-weight: 600;
+}
+.quote.warn { background: #f6e4e2; color: var(--red); }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--ink);
+    color: #fff;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.65rem 1.4rem;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+.btn:hover { background: #2a2a2c; transform: translateY(-1px); }
+.btn-small { padding: 0.32rem 0.85rem; font-size: 0.85rem; }
+.btn-light { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+.btn-light:hover { background: #faf8f4; }
+.btn-danger { background: var(--red); border-color: var(--red); }
+.btn-danger:hover { background: #73302d; }
+.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.actions form { margin: 0; }
+td .actions { flex-wrap: nowrap; }   /* keep row buttons side by side */
+.filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.filters input { margin-left: auto; min-width: 220px; border-radius: 999px; }
+
+/* ---------------------------------------------------------------------------
+   6. ROOM / VEHICLE STATUS BOARD
+   --------------------------------------------------------------------------- */
+.room-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1.4rem; }
+.room-tile {
+    border-radius: 16px;
+    padding: 0.8rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: var(--shadow);
+}
+.room-tile strong { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.7rem; line-height: 1.1; color: var(--ink); }
+.room-tile em { font-style: normal; font-weight: 600; margin-top: 0.3rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.room-tile em::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.room-tile.available em { color: var(--green); }
+.room-tile.occupied { background: #faf1ef; }
+.room-tile.occupied em { color: var(--red); }
+
+/* ---------------------------------------------------------------------------
+   7. TABLES AND INVOICES
+   --------------------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 0.6rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+th.num { text-align: right; }
+tr.total td { font-weight: 700; border-top: 1px solid var(--ink); border-bottom: none; }
+tr.total td.num { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 1.35rem; color: var(--gold-dark); }
+tr.low td { background: #fbf4e6; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: #faf7f1; }
+.invoice { max-width: 760px; margin: 0 auto; }
+.invoice-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+
+/* ---------------------------------------------------------------------------
+   8. ALERTS AND BADGES
+   --------------------------------------------------------------------------- */
+.alert { padding: 0.75rem 1.1rem; border-radius: 14px; margin-bottom: 0.8rem; border: 1px solid; transition: opacity 0.6s; }
+.alert.success { background: #edf4ee; border-color: #cfe1d3; color: #2c4d37; }
+.alert.error { background: #f8ecea; border-color: #ecc9c5; color: #73302d; }
+.alert.warning { background: #f8f0e0; border-color: #ead6ae; color: var(--gold-dark); }
+.alert.fade { opacity: 0; }
+.badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: #efebe4; color: var(--muted); }
+.badge.manager { background: var(--cream); color: var(--gold-dark); }
+.badge.staff { background: #e7e9f3; color: #3d4a6b; }
+.badge.success { background: #e2efe5; color: var(--green); }
+.badge.warning { background: #f6e7c8; color: var(--gold-dark); }
+
+/* ---------------------------------------------------------------------------
+   9. LOGIN PAGE (hero text on the left, sign-in card on the right)
+   --------------------------------------------------------------------------- */
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.2rem; }
+.login-wrap { width: min(1100px, 100%); display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center; }
+.login-hero h1 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); letter-spacing: -0.045em; line-height: 0.98; margin: 0.6rem 0 1rem; }
+.login-hero h1 .serif { font-size: 1.08em; }
+.login-hero p { color: var(--muted); font-size: 1.1rem; max-width: 30rem; }
+.login-hero .stats { grid-template-columns: repeat(3, minmax(0, 8.5rem)); margin-top: 1.6rem; }
+.login-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgba(13, 13, 14, 0.08);
+}
+.login-card h2 { font-size: 1.5rem; margin: 0 0 0.3rem; }
+.login-card .btn { width: 100%; margin-top: 0.4rem; }
+
+/* ---------------------------------------------------------------------------
+   10. FOOTER (white card with a large faint wordmark)
+   --------------------------------------------------------------------------- */
+.footer {
+    max-width: 1200px;
+    margin: 1rem auto 1.5rem;
+    padding: 1.4rem 1.8rem 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    overflow: hidden;
+}
+.footer-mark {
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: clamp(3rem, 11vw, 9rem);
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    color: var(--cream);
+    white-space: nowrap;
+    margin-top: 1rem;
+    user-select: none;
+}
+
+/* ---------------------------------------------------------------------------
+   11. RESPONSIVE (tablets/phones) AND PRINT
+   --------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .grid-2, .login-wrap { grid-template-columns: 1fr; }
+    .login-wrap { gap: 1.5rem; }
+    .topbar { flex-wrap: wrap; border-radius: 24px; margin: 10px 10px 0; padding: 0.5rem 0.6rem 0.5rem 1.1rem; }
+    .nav-toggle { display: block; margin-left: auto; }
+    .nav { display: none; flex-basis: 100%; flex-direction: column; order: 3; padding: 0.3rem 0 0.4rem; }
+    .nav.open { display: flex; }
+    .user-box { order: 2; }
+    .footer { margin: 1rem 10px 1rem; }
+}
+@media (max-width: 520px) {
+    .container { padding: 1.2rem 0.8rem; }
+    .row { flex-direction: column; align-items: stretch; }
+    .quick-links { grid-template-columns: 1fr; }
+    .user-box span { display: none; }
+    .login-hero .stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media print {
+    .topbar, .footer, .no-print, .alert, .eyebrow { display: none !important; }
+    body { background: #fff; }
+    body::before { display: none; }
+    .card { box-shadow: none; border: none; }
+}
